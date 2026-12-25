@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAPTOPI TOOL — أداة النشر والتثبيت الصامت الاحترافية | استوديو وقد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07060d;
+      --surface: #100e1c;
+      --surface-2: #171429;
+      --border: rgba(168, 85, 247, 0.2);
+      --border-strong: rgba(192, 132, 252, 0.45);
+      --text: #f5f3ff;
+      --muted: #a79ec7;
+      --accent: #a855f7;
+      --accent-2: #38bdf8;
+      --accent-glow: rgba(168, 85, 247, 0.35);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --radius: 18px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f7f6fc;
+      --surface: #ffffff;
+      --surface-2: #efecf9;
+      --border: rgba(109, 40, 217, 0.16);
+      --border-strong: rgba(109, 40, 217, 0.38);
+      --text: #141124;
+      --muted: #585073;
+      --accent: #7c3aed;
+      --accent-2: #0284c7;
+      --accent-glow: rgba(124, 58, 237, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: embed; }
+
+    /* Ambient Mesh */
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.18), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(124, 58, 237, 0.12), transparent 45%);
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #7e22ce);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 10px 30px -8px var(--accent-glow);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 56px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+    }
+    .grad {
+      background: linear-gradient(90deg, #c084fc, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 1.12rem;
+    }
+    .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 52px; }
+
+    /* Mockup Window */
+    .window-frame {
+      border-radius: 22px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 30px 90px -25px rgba(0, 0, 0, 0.65), 0 0 50px -20px var(--accent-glow);
+      overflow: hidden;
+      text-align: right;
+    }
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .lights { display: flex; gap: 7px; }
+    .lights span { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,0.16); }
+    .lights span:nth-child(1) { background: #ef4444; }
+    .lights span:nth-child(2) { background: #f59e0b; }
+    .lights span:nth-child(3) { background: #22c55e; }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 410px;
+    }
+    .app-side {
+      border-left: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+    }
+    .side-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .side-item.active, .side-item:hover {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--text);
+    }
+    .app-main { padding: 22px; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .kpi .num { font-size: 1.5rem; font-weight: 900; color: #c084fc; }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+
+    .queue-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .queue-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.7fr 1.6fr 0.7fr;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      align-items: center;
+    }
+    .queue-row:last-child { border-bottom: none; }
+    .queue-head { background: var(--surface-2); font-weight: 800; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+    }
+    .badge.manual { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+
+    /* Sections */
+    section { padding: 76px 0; }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 44px; }
+    .sec-head h2 { font-size: clamp(1.7rem, 3.3vw, 2.5rem); font-weight: 900; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .card {
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-3px); }
+    .icon-box {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: #c084fc; font-weight: 900; margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+
+    /* Interactive Switch Builder */
+    .builder {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--muted); }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    .terminal {
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: #090812;
+      padding: 20px;
+      color: #e9d5ff;
+      min-height: 210px;
+    }
+    .terminal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: #a78bfa;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #f5f3ff;
+    }
+
+    /* Releases */
+    .releases { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .rel-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .tag {
+      padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 800;
+      background: color-mix(in srgb, var(--accent-2) 16%, transparent); color: #7dd3fc;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+
+    @media (max-width: 900px) {
+      .app-grid, .builder, .features, .releases { grid-template-columns: 1fr; }
+      .app-side { border-left: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mesh-bg"></div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-mark">PX</span>
+        <span>LAPTOPI TOOL <small style="color:var(--muted);font-weight:600;">by وقد</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">المميزات</a>
+        <a href="#builder">مولّد الأوامر</a>
+        <a href="#releases">الإصدارات</a>
+        <a href="#faq">الأسئلة</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn" id="themeBtn" type="button">الوضع الفاتح</button>
+        <a class="btn btn-primary" href="https://github.com/loay-nch/laptopi-tool" target="_blank" rel="noopener">GitHub Releases</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="pill"><span class="dot"></span> جاهز للعمل على Windows 10 / 11 — PowerShell 5.1 + WPF</div>
+        <h1>نشر البرامج والتعريفات <span class="grad">بصمت ودقة</span></h1>
+        <p>
+          أداة محمولة لصيانة الأجهزة ومراكز الدعم الفني: إدارة مكتبة المثبتات، التحقق من SHA-256،
+          تشغيل الدُفعات الصامتة، معاينة Dry-Run، ومراقبة السجلات من واجهة واحدة.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/loay-nch/laptopi-tool/releases/latest" target="_blank" rel="noopener">تنزيل V1.2.9 (ZIP)</a>
+          <a class="btn" href="https://github.com/loay-nch/laptopi-tool" target="_blank" rel="noopener">صفحة GitHub Releases</a>
+          <a class="btn" href="#builder">جرّب مولّد المفاتيح الصامتة</a>
+        </div>
+
+        <div class="window-frame">
+          <div class="window-bar">
+            <div class="lights"><span></span><span></span><span></span></div>
+            <span class="mono">LAPTOPI TOOL V1.2.9 — Portable Toolkit</span>
+            <span>Administrator</span>
+          </div>
+          <div class="app-grid">
+            <aside class="app-side">
+              <div class="side-item active" data-tab="queue">طابور التثبيت <span>7</span></div>
+              <div class="side-item" data-tab="hash">التحقق SHA-256</div>
+              <div class="side-item" data-tab="time">الوقت والتقويم</div>
+              <div class="side-item" data-tab="logs">السجلات</div>
+            </aside>
+            <div class="app-main" id="previewPane">
+              <div class="kpi-row">
+                <div class="kpi"><div class="num">7</div><div class="lbl">برامج في المكتبة</div></div>
+                <div class="kpi"><div class="num">3</div><div class="lbl">تثبيت صامت تلقائي</div></div>
+                <div class="kpi"><div class="num">0</div><div class="lbl">ملفات مفقودة</div></div>
+                <div class="kpi"><div class="num">100%</div><div class="lbl">مسارات محمولة</div></div>
+              </div>
+              <div class="queue-box" id="tabContent">
+                <div class="queue-row queue-head">
+                  <div>البرنامج</div><div>الوضع</div><div>المعاملات</div><div>الحالة</div>
+                </div>
+                <div class="queue-row">
+                  <div class="mono">VSCodeUserSetup-x64</div>
+                  <div><span class="badge">Silent</span></div>
+                  <div class="mono">/VERYSILENT /NORESTART</div>
+                  <div>Ready</div>
+                </div>
+                <div class="queue-row">
+                  <div class="mono">FoxitPDFReader_x64</div>
+                  <div><span class="badge">Silent</span></div>
+                  <div class="mono">/VERYSILENT /SUPPRESSMSGBOXES</div>
+                  <div>Ready</div>
+                </div>
+                <div class="queue-row">
+                  <div class="mono">Cloudflare_WARP</div>
+                  <div><span class="badge">Silent</span></div>
+                  <div class="mono">/qn REBOOT=ReallySuppress</div>
+                  <div>Ready</div>
+                </div>
+                <div class="queue-row">
+                  <div class="mono">Bitwarden-Installer</div>
+                  <div><span class="badge manual">Manual</span></div>
+                  <div class="mono">—</div>
+                  <div>Ready</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="sec-head">
+          <h2>مصممة لسرعة العمل الميداني</h2>
+          <p>كل تفصيلة مبنية لتقليل أخطاء الفنيين وتوحيد تجهيز الأجهزة على فلاشة USB واحدة.</p>
+        </div>
+        <div class="features">
+          <div class="card">
+            <div class="icon-box">01</div>
+            <h3>تعرّف ذكي على المفاتيح الصامتة</h3>
+            <p>مطابقة تلقائية مع قاعدة <span class="mono">switches.json</span> لملفات EXE وMSI مع دعم التعديل اليدوي الفوري.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">02</div>
+            <h3>فحص سلامة SHA-256</h3>
+            <p>منع تثبيت أي ملف تم تعديله أو تلفه قبل بدء الدفعة، مع تسجيل النتائج وأكواد الخروج.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">03</div>
+            <h3>معاينة Dry-Run وإلغاء فوري</h3>
+            <p>راجع الأوامر الفعلية قبل التنفيذ وأوقف الطابور في أي لحظة دون تعليق الواجهة.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">04</div>
+            <h3>توافق USB كامل</h3>
+            <p>تحويل المسارات الداخلية إلى مسارات نسبية تلقائياً مع تدقيق يحدد أي ملف خارجي.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">05</div>
+            <h3>إدارة Office وSDI</h3>
+            <p>ربط صور ISO وملفات الإقلاع الخاصة بـ Microsoft Office وSnappy Driver Installer.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">06</div>
+            <h3>سجلات قابلة للتدوير</h3>
+            <p>تدوير تلقائي لملف <span class="mono">pcdexter.log</span> عند تجاوز 2MB مع تصدير تقارير المواصفات.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="builder">
+      <div class="container">
+        <div class="sec-head">
+          <h2>مولّد أوامر التثبيت التفاعلي</h2>
+          <p>اختبر صيغة الأمر التي ستولدها LAPTOPI TOOL قبل إضافتها إلى الحزمة.</p>
+        </div>
+        <div class="builder">
+          <div class="card">
+            <div class="field">
+              <label for="appType">نوع المثبت</label>
+              <select id="appType">
+                <option value="Inno">Inno Setup (EXE)</option>
+                <option value="MSI">Windows Installer (MSI)</option>
+                <option value="NSIS">NSIS (EXE)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="appFile">اسم الملف</label>
+              <input id="appFile" type="text" value="Setup-App.exe" />
+            </div>
+            <div class="field">
+              <label for="rebootOpt">سلوك إعادة التشغيل</label>
+              <select id="rebootOpt">
+                <option value="suppress">منع إعادة التشغيل (/NORESTART)</option>
+                <option value="allow">السماح عند الحاجة</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="copyCmdBtn" type="button">نسخ الأمر</button>
+          </div>
+          <div class="terminal">
+            <div class="terminal-top">
+              <span>POWERSELL / DRY-RUN PREVIEW</span>
+              <span id="copyStatus">جاهز</span>
+            </div>
+            <pre id="cmdOutput"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="releases">
+      <div class="container">
+        <div class="sec-head">
+          <h2>الإصدارات والتحميل</h2>
+          <p>اختر النسخة المناسبة للنشر أو الفحص المباشر.</p>
+        </div>
+        <div class="releases">
+          <div class="card">
+            <div class="rel-meta">
+              <h3>PCDEXTER V1.2.9</h3>
+              <span class="tag">مستقر</span>
+            </div>
+            <p>معالجة صارمة لـ <span class="mono">Timestamp</span> في السجل، حماية <span class="mono">CmbPackageFilter</span>، وتوافق كامل مع <span class="mono">Set-StrictMode</span>.</p>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+              <a class="btn btn-primary" href="https://github.com/loay-nch/laptopi-tool/releases/latest" target="_blank" rel="noopener">الذهاب لصفحة GitHub</a>
+              <a class="btn" href="https://github.com/loay-nch/laptopi-tool" target="_blank" rel="noopener">فتح على GitHub</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="rel-meta">
+              <h3>حزمة استوديو وقد المحمولة</h3>
+              <span class="tag">USB Ready</span>
+            </div>
+            <p>تتضمن <span class="mono">PCDEXTER.ps1</span>، <span class="mono">switches.json</span>، <span class="mono">pcdexter.json</span>، وملفات التوثيق والنسخ الاحتياطي.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <h2>أسئلة شائعة</h2>
+        </div>
+        <div class="features">
+          <div class="card">
+            <h3>هل يحتاج تثبيتاً؟</h3>
+            <p>لا، فك الضغط وشغّل <span class="mono">START.bat</span> بصلاحيات المسؤول.</p>
+          </div>
+          <div class="card">
+            <h3>ماذا لو رفض النظام تغيير التقويم عبر NLS؟</h3>
+            <p>يتم حفظ القيمة في الريجستري وتسجيل ملاحظة واضحة؛ ويمكن تبديل التنسيق إلى <span class="mono">ar-SA</span> لتقويم هجري كامل.</p>
+          </div>
+          <div class="card">
+            <h3>كيف أضيف برنامجاً جديداً؟</h3>
+            <p>اسحب الملف مباشرة إلى جدول المكتبة أو استخدم زر الإضافة ليتم توليد مدخل محمول تلقائياً.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <div><strong>LAPTOPI TOOL</strong> — استوديو وقد (Waqd Studio)</div>
+      <div class="mono">PowerShell 5.1 • WPF • Portable Deployment</div>
+    </div>
+  </footer>
+
+  <script>
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeBtn.textContent = isDark ? 'الوضع الداكن' : 'الوضع الفاتح';
+    });
+
+    const tabs = {
+      queue: `
+        <div class="queue-row queue-head"><div>البرنامج</div><div>الوضع</div><div>المعاملات</div><div>الحالة</div></div>
+        <div class="queue-row"><div class="mono">VSCodeUserSetup-x64</div><div><span class="badge">Silent</span></div><div class="mono">/VERYSILENT /NORESTART</div><div>Ready</div></div>
+        <div class="queue-row"><div class="mono">FoxitPDFReader_x64</div><div><span class="badge">Silent</span></div><div class="mono">/VERYSILENT /SUPPRESSMSGBOXES</div><div>Ready</div></div>
+        <div class="queue-row"><div class="mono">Cloudflare_WARP</div><div><span class="badge">Silent</span></div><div class="mono">/qn REBOOT=ReallySuppress</div><div>Ready</div></div>
+      `,
+      hash: `
+        <div class="queue-row queue-head"><div>الملف</div><div>الخوارزمية</div><div>البصمة</div><div>التحقق</div></div>
+        <div class="queue-row"><div class="mono">VSCodeUserSetup.exe</div><div class="mono">SHA-256</div><div class="mono">9F86D08188...</div><div>Matched</div></div>
+        <div class="queue-row"><div class="mono">Cloudflare_WARP.msi</div><div class="mono">SHA-256</div><div class="mono">4B227777D4...</div><div>Matched</div></div>
+      `,
+      time: `
+        <div class="queue-row queue-head"><div>العنصر</div><div>الحالة</div><div>التفاصيل</div><div>المصدر</div></div>
+        <div class="queue-row"><div>w32time Sync</div><div><span class="badge">OK</span></div><div class="mono">resync /rediscover</div><div>NTP</div></div>
+        <div class="queue-row"><div>Calendar Type</div><div><span class="badge manual">Registry</span></div><div class="mono">HKCU\\Control Panel\\International</div><div>NLS</div></div>
+      `,
+      logs: `
+        <div class="queue-row queue-head"><div>الوقت</div><div>المستوى</div><div>التصنيف</div><div>الرسالة</div></div>
+        <div class="queue-row"><div class="mono">00:38:46</div><div><span class="badge">INFO</span></div><div class="mono">Startup</div><div>PCDEXTER V1.2.9 started</div></div>
+        <div class="queue-row"><div class="mono">00:33:14</div><div><span class="badge">INFO</span></div><div class="mono">Library</div><div>Added VSCodeUserSetup-x64</div></div>
+      `
+    };
+
+    const tabContent = document.getElementById('tabContent');
+    document.querySelectorAll('.side-item').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.side-item').forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+        tabContent.innerHTML = tabs[el.dataset.tab] || tabs.queue;
+      });
+    });
+
+    const appType = document.getElementById('appType');
+    const appFile = document.getElementById('appFile');
+    const rebootOpt = document.getElementById('rebootOpt');
+    const cmdOutput = document.getElementById('cmdOutput');
+    const copyStatus = document.getElementById('copyStatus');
+
+    function renderCmd() {
+      const file = (appFile.value || 'Setup.exe').trim();
+      const noReboot = rebootOpt.value === 'suppress';
+      let cmd = '';
+      if (appType.value === 'MSI') {
+        cmd = `msiexec.exe /i ".\\Installers\\${file}" /qn ${noReboot ? 'REBOOT=ReallySuppress' : ''}`.trim();
+      } else if (appType.value === 'Inno') {
+        cmd = `Start-Process ".\\Installers\\${file}" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES${noReboot ? ' /NORESTART' : ''}" -Wait`;
+      } else {
+        cmd = `Start-Process ".\\Installers\\${file}" -ArgumentList "/S${noReboot ? ' /NCRC' : ''}" -Wait`;
+      }
+      cmdOutput.textContent = cmd;
+    }
+
+    [appType, appFile, rebootOpt].forEach(el => el.addEventListener('input', renderCmd));
+    renderCmd();
+
+    document.getElementById('copyCmdBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(cmdOutput.textContent);
+        copyStatus.textContent = 'تم النسخ';
+        setTimeout(() => copyStatus.textContent = 'جاهز', 1800);
+      } catch {
+        copyStatus.textContent = 'انسخ يدوياً';
+      }
+    });
+  </script>
+</body>
+</html>
